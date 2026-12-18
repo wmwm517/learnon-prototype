@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LearnOn 수업 체험 데모</title>
+<!-- 이 파일은 tools/build-demo.mjs가 demo-C1~C4.html을 묶어 만든 것이에요.
+     데모를 고칠 때는 demo-C*.html이나 tools/demo.template.html을 고친 뒤 `node tools/build-demo.mjs`를 다시 실행하세요. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--navy:#1D3461;--ink:#1F2733;--sub:#667085;--line:#E3E7EE;--bg:#EEF1F5}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+a{color:inherit;text-decoration:none}
+[hidden]{display:none!important}
+
+/* ---------- 수업 고르기 ---------- */
+.pick{min-height:100%;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:14px 28px;background:#fff;border-bottom:1px solid var(--line)}
+.logo{width:28px;height:28px;border-radius:7px;background:var(--navy);color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px}
+.top b{font-size:16px}
+.badge{margin-left:auto;font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.wrap{flex:1;width:100%;max-width:1320px;margin:0 auto;padding:40px 28px 28px;display:flex;flex-direction:column}
+.hero h1{font-size:32px;letter-spacing:-.03em;line-height:1.25}
+.hero p{font-size:16px;color:var(--sub);margin-top:8px;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:28px}
+@media (max-width:1180px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.grid{grid-template-columns:1fr}.wrap{padding:28px 16px}.top{padding:12px 16px}.badge{display:none}}
+.cc{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px 20px 20px;overflow:hidden;box-shadow:0 1px 2px rgba(20,30,50,.04);transition:transform .2s,box-shadow .2s,border-color .2s}
+.cc::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--c)}
+.cc:hover,.cc:focus-visible{transform:translateY(-3px);box-shadow:0 14px 30px rgba(20,30,50,.12);border-color:var(--c);outline:none}
+.head{display:flex;align-items:center;gap:14px}
+.av{width:84px;height:84px;flex:none;border-radius:50%;overflow:hidden;box-shadow:0 0 0 4px #fff,0 4px 12px rgba(0,0,0,.08)}
+.av svg{width:100%;height:100%;display:block}
+.av .mo{display:none}
+.av .mo.smile{display:inline}
+.cc:hover .av .mo.smile,.cc:focus-visible .av .mo.smile{display:none}
+.cc:hover .av .mo.wow,.cc:focus-visible .av .mo.wow{display:inline}
+.who b{display:block;font-size:18px}
+.who small{display:block;font-size:13px;color:var(--sub);margin-top:2px}
+.type{align-self:flex-start;margin-top:18px;font-size:12px;font-weight:700;color:var(--c);background:var(--cs);border-radius:6px;padding:3px 8px}
+.cc h2{font-size:21px;letter-spacing:-.02em;margin-top:8px;line-height:1.3}
+.what{font-size:14px;color:#3F4A5A;margin-top:4px;line-height:1.45}
+.split{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden;margin-top:16px}
+.split i{display:block;background:var(--c)}
+.split i+i{opacity:.35}
+.sl{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--sub);margin-top:6px}
+.sl b{color:var(--ink);margin-left:3px}
+.facts{list-style:none;margin-top:14px;padding-top:14px;border-top:1px solid #F0F2F5;display:flex;flex-direction:column;gap:8px}
+.facts li{display:flex;gap:8px;font-size:13px;line-height:1.45;color:#3F4A5A}
+.facts li span{flex:none;height:fit-content;font-size:11px;font-weight:800;color:var(--sub);background:#F4F6F9;border-radius:5px;padding:2px 6px}
+.go{margin-top:auto;padding-top:20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.go em{font-style:normal;font-size:13px;font-weight:600;color:var(--sub)}
+.go strong{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:10px;background:var(--c);color:#fff;font-size:14.5px;white-space:nowrap}
+.foot{margin-top:auto;padding-top:28px;font-size:12.5px;line-height:1.6;color:#98A2B3}
+.foot code{font-family:inherit;font-weight:700;color:var(--sub);background:#E4E8EF;border-radius:4px;padding:1px 5px}
+.empty{grid-column:1/-1;background:#fff;border:1px dashed #CDD3DD;border-radius:16px;padding:32px;text-align:center;color:var(--sub);line-height:1.6}
+
+/* ---------- 체험 화면 ---------- */
+.play{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+.bar{flex:none;height:48px;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--navy);color:#fff}
+.back{flex:none;display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:8px;font-size:13.5px;font-weight:700;background:rgba(255,255,255,.12)}
+.back:hover,.back:focus-visible{background:rgba(255,255,255,.22);outline:none}
+.tabs{display:flex;gap:4px;margin-left:6px;padding-left:12px;border-left:1px solid rgba(255,255,255,.2);overflow-x:auto}
+.tab{flex:none;display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:600;color:rgba(255,255,255,.78)}
+.tab i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.tab:hover,.tab:focus-visible{background:rgba(255,255,255,.1);color:#fff;outline:none}
+.tab[aria-current="page"]{background:#fff;color:var(--navy)}
+.tab[aria-current="page"] i{box-shadow:none}
+@media (max-width:760px){.tab small{display:none}}
+.slot{flex:1;min-height:0;display:flex}
+.frame{flex:1;width:100%;height:100%;border:0;display:block;background:var(--bg)}
+</style>
+</head>
+<body>
+
+<div class="pick" id="pick">
+  <header class="top"><div class="logo">L</div><b>LearnOn 수업 체험 데모</b><span class="badge">사용자 평가용 · 화면과 점수는 예시예요</span></header>
+  <main class="wrap">
+    <div class="hero">
+      <h1>어떤 수업을 체험해 볼까요?</h1>
+      <p>네 명의 학생이 각자 자기 수업을 보여 줘요. 수업마다 AI를 쓰는 규칙과 점수를 나누는 방식이 달라요.<br>보다가 중간중간 직접 눌러 보는 순간이 있어요.</p>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="foot">진행자용 · 주소 끝에 <code>#C2</code>를 붙이면 그 수업이 바로 열리고, <code>#C2-3</code>처럼 쓰면 시작하기를 눌렀을 때 3번째 장면부터 재생돼요.</p>
+  </main>
+</div>
+
+<div class="play" id="play" hidden>
+  <div class="bar"><a class="back" href="#">← 수업 고르기</a><nav class="tabs" id="tabs" aria-label="다른 수업"></nav></div>
+  <div class="slot" id="slot"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const DEMOS = /*__DEMOS__*/null;
+const BASE_TITLE = document.title;
+const $ = s => document.querySelector(s);
+const pick = $('#pick'), play = $('#play'), slot = $('#slot');
+
+if (!DEMOS){
+  $('#grid').innerHTML = '<div class="empty">데모가 아직 묶이지 않았어요.<br>저장소 폴더에서 <b>node tools/build-demo.mjs</b>를 실행하면 demo.html이 만들어져요.</div>';
+  return;
+}
+const ids = Object.keys(DEMOS);
+
+/* 데모 문서마다 Blob 주소를 한 번만 만들어 둔다 (주소 끝 #장면 번호를 쓸 수 있게) */
+const urls = {};
+const urlOf = id => urls[id] || (urls[id] = URL.createObjectURL(new Blob([DEMOS[id].html], { type:'text/html;charset=utf-8' })));
+
+$('#grid').innerHTML = ids.map(id => {
+  const d = DEMOS[id], [a, b] = d.scores;
+  return `<a class="cc" href="#${id}" style="--c:${d.c};--cs:${d.cs}" aria-label="${d.title} 체험하기 · ${d.persona} · ${d.time}">
+    <div class="head"><div class="av" style="background:${d.avBg}">${d.avatar}</div><div class="who"><b>${d.persona}</b><small>${d.dept}</small></div></div>
+    <span class="type">${d.type}</span>
+    <h2>${d.title}</h2>
+    <p class="what">${d.what}</p>
+    <div class="split"><i style="flex:${a[1]}"></i><i style="flex:${b[1]}"></i></div>
+    <div class="sl"><span>${a[0]}<b>${a[1]}</b></span><span>${b[0]}<b>${b[1]}</b></span></div>
+    <ul class="facts"><li><span>AI</span>${d.ai}</li><li><span>확인</span>${d.check}</li></ul>
+    <div class="go"><em>${d.time}</em><strong>체험 시작 →</strong></div>
+  </a>`;
+}).join('');
+$('#tabs').innerHTML = ids.map(id => `<a class="tab" href="#${id}" data-id="${id}" style="--c:${DEMOS[id].c}"><i></i>${DEMOS[id].title}<small>· ${DEMOS[id].persona}</small></a>`).join('');
+
+function route(){
+  const m = location.hash.match(/^#(c[1-4])(?:-(\d))?$/i);
+  const id = m && m[1].toUpperCase();
+  if (!id || !DEMOS[id]){
+    slot.replaceChildren();
+    play.hidden = true; pick.hidden = false;
+    document.title = BASE_TITLE;
+    return;
+  }
+  const d = DEMOS[id];
+  pick.hidden = true; play.hidden = false;
+  document.querySelectorAll('.tab').forEach(t => t.toggleAttribute('aria-current', false));
+  const cur = $(`.tab[data-id="${id}"]`); cur.setAttribute('aria-current', 'page');
+  const f = document.createElement('iframe');
+  f.className = 'frame';
+  f.title = `${d.title} 체험 데모`;
+  f.src = urlOf(id) + (m[2] ? '#' + m[2] : '');
+  f.addEventListener('load', () => f.focus());
+  slot.replaceChildren(f);
+  document.title = `LearnOn 체험 데모 · ${d.title}`;
+}
+window.addEventListener('hashchange', route);
+route();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LearnOn 체험 데모 · 실험심리학 실습</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --navy:#1D3461; --c:#194A3B; --c-soft:#E3F1EA; --ink:#1F2733; --sub:#667085; --line:#E3E7EE; --bg:#EEF1F5;
+  --ok:#2E8B57; --bad:#C8453B; --link:#2F6FD0; --ai:#5B4FC4; --ai-soft:#EFEDFB;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;letter-spacing:inherit}
+b{font-weight:700}
+
+/* ---------- 상단: 장면 진행 ---------- */
+.top{flex:none;padding:12px 24px 12px;display:flex;flex-direction:column;gap:10px;background:#fff;border-bottom:1px solid var(--line)}
+.top-row{display:flex;align-items:center;gap:10px}
+.logo{width:26px;height:26px;border-radius:7px;background:var(--navy);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+.top-title{font-weight:700;font-size:15.5px}
+.top-sub{color:var(--sub);font-size:13px}
+.badge{margin-left:auto;font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.chapters{display:flex;gap:6px}
+.ch{flex:1;text-align:left;font-size:12.5px;color:#98A2B3;font-weight:600;padding-top:2px}
+.ch .bar{height:5px;border-radius:3px;background:#E4E8EF;overflow:hidden;margin-bottom:6px}
+.ch .fill{height:100%;width:0;background:var(--c);transition:width .35s}
+.ch.done{color:var(--sub)}
+.ch.on{color:var(--ink)}
+.mission{font-size:14.5px;display:flex;align-items:center;gap:10px;min-height:24px}
+.mission .lab{font-size:12px;font-weight:700;color:#fff;background:var(--c);border-radius:6px;padding:3px 8px;flex:none}
+
+/* ---------- 무대 ---------- */
+.viewport{flex:1;min-height:0;position:relative;overflow:hidden}
+.stage{position:absolute;left:0;top:0;width:1120px;height:700px;transform-origin:0 0}
+.win{position:absolute;left:0;top:0;width:1120px;height:560px;background:#F6F7F9;border-radius:14px;box-shadow:0 12px 32px rgba(20,30,50,.12),0 0 0 1px rgba(20,30,50,.06);overflow:hidden}
+.chrome{height:32px;background:#E8EBF0;display:flex;align-items:center;gap:7px;padding:0 14px}
+.chrome i{width:11px;height:11px;border-radius:50%;background:#CBD1DA;display:block}
+.chrome .url{margin-left:12px;background:#fff;border-radius:6px;height:20px;padding:0 10px;font-size:11.5px;color:var(--sub);display:flex;align-items:center;width:380px}
+.rec{margin-left:auto;font-size:11.5px;color:#C8453B;font-weight:700;display:flex;align-items:center;gap:6px}
+.rec::before{content:"";width:8px;height:8px;border-radius:50%;background:#E5484D;animation:blink 1.2s infinite}
+.rec.paused{color:var(--sub)}
+.rec.paused::before{animation:none;background:#98A2B3}
+.lms{height:46px;background:var(--navy);color:#fff;display:flex;align-items:center;gap:10px;padding:0 22px}
+.lms .lg{width:24px;height:24px;border-radius:6px;background:#fff;color:var(--navy);font-weight:800;font-size:13px;display:grid;place-items:center}
+.lms .nm{font-weight:700;font-size:15px}
+.lms .crs{font-size:13.5px;opacity:.85;margin-left:6px;padding-left:12px;border-left:1px solid rgba(255,255,255,.3)}
+.lms .me{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px}
+.subbar{height:42px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 22px}
+.step{font-size:13.5px;font-weight:700;color:var(--c);background:var(--c-soft);border-radius:7px;padding:5px 10px;transition:background .3s}
+.step.flash{animation:flash .8s}
+.cond{margin-left:auto;display:flex;gap:6px}
+.cond span{font-size:12px;color:var(--sub);background:#F1F3F7;border-radius:6px;padding:4px 9px}
+.content{position:absolute;left:0;right:0;top:120px;height:440px;padding:20px 24px;transition:opacity .3s}
+.content.fade{opacity:0}
+.ov{position:absolute;inset:0;pointer-events:none}
+
+/* 캐릭터 */
+.guide{position:absolute;left:0;top:574px;width:1120px;height:126px;display:flex;align-items:center;gap:20px;padding-left:6px}
+.av{width:112px;height:112px;flex:none;border-radius:50%;background:#DDEBE4;box-shadow:0 0 0 4px #fff,0 6px 16px rgba(0,0,0,.10);overflow:hidden}
+.av svg{width:100%;height:100%;display:block}
+.av .mo{display:none}
+.av[data-m="smile"] .mo.smile,.av[data-m="think"] .mo.think,.av[data-m="wow"] .mo.wow{display:inline}
+.av.talk{animation:bob .45s ease-out}
+.bubble{position:relative;background:#fff;border-radius:18px;padding:14px 24px 15px;min-height:80px;width:960px;box-shadow:0 6px 18px rgba(20,30,50,.08);display:flex;flex-direction:column;justify-content:center}
+.bubble::before{content:"";position:absolute;left:-10px;top:50%;margin-top:-10px;border:10px solid transparent;border-right-color:#fff;border-left:0}
+.bubble .who{font-size:12.5px;font-weight:700;color:var(--c);margin-bottom:2px}
+.bubble .txt{font-size:22px;line-height:1.45;font-weight:600;min-height:32px}
+.bubble .txt b{color:var(--c)}
+.bubble.pop .txt{animation:rise .35s ease-out}
+
+/* 커서 */
+.cursor{position:absolute;left:0;top:0;width:26px;height:30px;z-index:60;pointer-events:none;transform:translate(640px,330px)}
+.cursor svg{position:absolute;left:0;top:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.28))}
+.cursor .ring{position:absolute;left:-16px;top:-16px;width:32px;height:32px;border-radius:50%;background:rgba(25,74,59,.45);transform:scale(0);opacity:0}
+.cursor.clk .ring{animation:ring .5s ease-out}
+
+/* 공통 UI */
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;transition:box-shadow .25s,border-color .25s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 16px;border-radius:9px;background:var(--c);color:#fff;font-weight:700;font-size:14px;transition:transform .12s,filter .12s,background .2s,color .2s,border-color .2s,opacity .2s,box-shadow .25s;white-space:nowrap}
+.btn.navy{background:var(--navy)}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid #D3D9E3}
+.btn.ghost.sel{background:var(--c);color:#fff;border-color:var(--c)}
+.btn.dim{opacity:.4}
+.btn.wide{width:100%}
+.btn.done{background:var(--ok)}
+.pressed{transform:scale(.95);filter:brightness(.9)}
+.focus{box-shadow:0 0 0 4px rgba(25,74,59,.22)!important;border-color:var(--c)!important}
+.rv{transition:opacity .4s,transform .4s,visibility .4s}
+.hide{opacity:0!important;transform:translateY(8px);visibility:hidden}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--c);background:var(--c-soft);border-radius:6px;padding:3px 8px}
+.muted{color:var(--sub);font-size:13px}
+.pa{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex:none}
+.aichip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--ai);background:var(--ai-soft);border-radius:6px;padding:3px 8px}
+.aichip::before{content:"AI";font-size:10px;font-weight:800;color:#fff;background:var(--ai);border-radius:4px;padding:1px 4px}
+.lv{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;font-style:normal;font-weight:800;font-size:13px}
+.lv.o{background:#E3F3EA;color:var(--ok)}
+.lv.t{background:#FFF1D6;color:#B7791F}
+.box{min-height:40px;border:1.5px solid var(--line);border-radius:9px;padding:8px 12px;font-size:15px;line-height:1.45;background:#FBFCFD;transition:border-color .2s,box-shadow .2s}
+.box.strong{font-weight:700}
+.typing::after{content:"";display:inline-block;width:2px;height:17px;background:var(--ink);vertical-align:-3px;margin-left:1px;animation:blink 1s steps(1) infinite}
+.stamp{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--ok);border:2px solid var(--ok);border-radius:8px;padding:2px 10px;transform:rotate(-3deg)}
+.stamp.hide{transform:rotate(-3deg) scale(1.4)}
+.q{font-size:13px;font-weight:700;color:var(--sub);margin:12px 0 6px}
+.tg{display:inline-block;font-size:12.5px;font-weight:700;border-radius:6px;padding:4px 9px}
+.tg.keep{background:#E3F3EA;color:var(--ok)}
+.tg.chg{background:#FDE8E6;color:var(--bad)}
+.toast{position:absolute;left:50%;top:83px;transform:translateX(-50%);background:#1F2733;color:#fff;padding:11px 20px;border-radius:10px;font-weight:600;font-size:14.5px;z-index:40;animation:rise .3s ease-out;white-space:nowrap}
+.toast::before{content:"✓ ";color:#7DD3A5}
+.modal-bg{position:absolute;inset:32px 0 0 0;background:rgba(15,23,42,.35);display:grid;place-items:center;z-index:30;pointer-events:none;animation:fadein .25s}
+.modal{background:#fff;border-radius:14px;padding:22px 26px;width:380px;box-shadow:0 16px 40px rgba(0,0,0,.2)}
+.modal b{font-size:17px}
+.modal p{color:var(--sub);font-size:14px;margin:6px 0 18px}
+.mact{display:flex;justify-content:flex-end;gap:8px}
+
+/* 장면 1 */
+.s1a{display:grid;grid-template-columns:1fr 360px;gap:18px;height:100%}
+.notice{padding:24px 28px;display:flex;flex-direction:column}
+.notice h2{font-size:28px;margin:12px 0 8px;letter-spacing:-.02em}
+.notice .lead{font-size:16px;color:#3F4A5A;line-height:1.55}
+.split{display:flex;gap:10px;margin:20px 0 0;width:max-content;padding:4px;border-radius:12px;transition:box-shadow .25s}
+.split div{background:#F4F6F9;border-radius:10px;padding:10px 18px;display:flex;align-items:baseline;gap:10px}
+.split span{font-size:13px;color:var(--sub);font-weight:700}
+.split b{font-size:26px}
+.members{display:flex;gap:18px;margin-top:auto;padding-top:18px;border-top:1px solid var(--line)}
+.mem{display:flex;align-items:center;gap:8px}
+.mem b{display:block;font-size:14px}
+.mem small{display:block;font-size:12px;color:var(--sub)}
+.mem.me b::after{content:" (나)";color:var(--c);font-weight:600;font-size:12px}
+.side{display:flex;flex-direction:column;gap:12px}
+.side .btn{height:46px;font-size:15px}
+.aiscale .row{display:flex;align-items:center;justify-content:space-between;padding:9px 2px;border-bottom:1px solid #F0F2F5;font-size:15px;font-weight:600}
+.aiscale .legend{display:flex;gap:14px;margin-top:12px;font-size:12.5px;color:var(--sub)}
+.aiscale .legend span{display:flex;align-items:center;gap:6px}
+.aiscale .legend .lv{width:20px;height:20px;font-size:11px}
+
+.s1b{display:flex;flex-direction:column;gap:14px;height:100%}
+.board{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;flex:1}
+.bhead{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.bhead b{font-size:16px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.col{background:#F6F7F9;border-radius:10px;padding:10px;min-height:196px;display:flex;flex-direction:column;gap:8px}
+.ch3{font-size:13px;font-weight:800;color:var(--sub);padding:2px 4px}
+.memo{background:#FFF7D6;border-radius:8px;padding:8px 10px;font-size:14px;line-height:1.4;display:flex;gap:8px;align-items:center;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.memo .pa{width:26px;height:26px;font-size:12px}
+.memo.me{background:#FBE4CD}
+.add{align-self:flex-start;font-size:13px;font-weight:700;color:var(--c);border:1.5px dashed #E2B98F;border-radius:8px;padding:6px 10px;background:#fff;transition:transform .12s,opacity .3s}
+.agree-row{display:flex;gap:14px;height:76px}
+.agree{flex:1;display:flex;align-items:center;gap:14px;padding:12px 16px}
+.agree b{font-size:17px;flex:1}
+.role{display:flex;align-items:center;gap:10px;background:var(--c);color:#fff;border-radius:12px;padding:0 20px}
+.role .pa{background:#fff!important;color:var(--c)}
+.role small{display:block;font-size:12px;opacity:.85}
+.role b{font-size:17px}
+
+/* 장면 2 */
+.s2{display:grid;grid-template-columns:330px 1fr;gap:18px;height:100%}
+.s2 .left{display:flex;flex-direction:column;gap:12px}
+.ai{border-color:#D9D5F5;background:#FCFBFF}
+.ai .big{font-size:21px;font-weight:800;margin:12px 0 6px;line-height:1.35}
+.hint{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5;color:#3F4A5A;padding:12px 14px;border-radius:10px;background:#FFF8EA}
+.hint .lv{flex:none}
+.form{display:flex;flex-direction:column}
+.fhead{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.fhead b{font-size:17px}
+.fhead .stamp{margin-left:auto}
+.field{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:12px;margin-bottom:10px}
+.field label{font-size:13.5px;font-weight:700;color:var(--sub)}
+.fact{margin-top:auto;display:flex;justify-content:flex-end}
+
+/* 장면 3·5 */
+.s3{display:grid;grid-template-columns:470px 1fr;gap:18px;height:100%}
+.mapc{padding:14px 16px;display:flex;flex-direction:column}
+.mhead{display:flex;align-items:baseline;gap:10px}
+.mhead b{font-size:16px}
+.mapc svg{width:440px;height:324px;display:block;margin:4px auto 0}
+.nl{paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+.edge line{transition:stroke .6s}
+.edge rect{transition:fill .6s}
+.edge .pill{cursor:pointer}
+.edge .pill.pressed{transform:none;filter:brightness(.85)}
+.edge .pill.focus rect{stroke:#1F2733;stroke-width:2.5}
+.legend2{display:flex;gap:14px;justify-content:center;font-size:12.5px;color:var(--sub);margin-top:auto}
+.legend2 span{display:flex;align-items:center;gap:6px}
+.legend2 i{width:16px;height:4px;border-radius:2px;display:block}
+.panel{display:flex;flex-direction:column;transition:opacity .3s}
+.panel.fade{opacity:0}
+.panel .empty{margin:auto;text-align:center;color:#98A2B3;font-size:16px;line-height:1.6}
+.ph{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ph b{font-size:17px;line-height:1.4}
+.chip{font-size:12px;font-weight:700;border-radius:6px;padding:3px 8px;flex:none}
+.chip.bad{background:#FDE8E6;color:var(--bad)}
+.chip.ai{background:var(--ai-soft);color:var(--ai)}
+.aibox{background:#FCFBFF;border:1px solid #D9D5F5;border-radius:10px;padding:12px 14px}
+.aibox p{font-size:16px;line-height:1.55;margin-top:8px}
+.opts{display:flex;gap:8px}
+.opts .btn{flex:1}
+.opts.two .btn{font-size:13.5px}
+.chat{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.msg{display:flex;align-items:center;gap:10px}
+.msg p{background:#F3F4F7;border-radius:10px;padding:8px 12px;font-size:14.5px}
+.msg p b{margin-right:6px}
+.note{font-size:13.5px;color:#3F4A5A;background:#F6F7F9;border-radius:8px;padding:8px 12px;margin-top:10px}
+.note b{color:var(--sub);margin-right:6px}
+.panel .btn.wide{margin-top:auto}
+
+/* 장면 4 */
+.s4{display:flex;flex-direction:column;gap:14px;height:100%}
+.alert{display:flex;align-items:center;gap:12px;background:#FFF3F1;border:1.5px solid #F5C2BC;border-radius:12px;padding:12px 16px}
+.alert b{font-size:16px;color:var(--bad)}
+.alert .ic{width:24px;height:24px;border-radius:50%;background:var(--bad);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+.pill2{font-size:13.5px;font-weight:600;background:#fff;border-radius:999px;padding:5px 12px;border:1px solid #F5C2BC}
+.s4g{display:grid;grid-template-columns:1fr 1fr;gap:18px;flex:1}
+.s4g .card{display:flex;flex-direction:column}
+.s4g .ai .big{font-size:22px}
+.opts.three{margin-top:14px}
+.opts.three .btn{font-size:13.5px;padding:0 8px}
+.ver{display:flex;gap:12px;align-items:center;border-radius:10px;padding:11px 14px;font-size:15.5px;line-height:1.45}
+.ver .vt{font-size:12px;font-weight:800;border-radius:5px;padding:2px 7px;flex:none}
+.v1{background:#F4F6F9;color:var(--sub)}
+.v1 .vt{background:#E1E5EC;color:var(--sub)}
+.v2{background:var(--c-soft);transition:box-shadow .25s}
+.v2 .vt{background:var(--c);color:#fff}
+.arrow{text-align:center;color:#98A2B3;font-size:18px;line-height:1;margin:4px 0}
+.tags{display:flex;gap:8px;margin:12px 0}
+.tg{transition:box-shadow .25s}
+.s4g .btn:last-child{margin-top:auto;align-self:flex-end}
+
+/* 장면 5 */
+.kv{display:flex;gap:10px;align-items:center;margin-bottom:8px;font-size:15px}
+.kv .tg{flex:none}
+.finalok{text-align:center;font-weight:800;color:var(--ok);font-size:16px;margin:10px 0}
+
+/* 장면 6 */
+.s6{display:grid;grid-template-columns:330px 1fr;gap:18px;height:100%}
+.total{display:flex;flex-direction:column}
+.score{display:flex;align-items:baseline;gap:8px;margin:10px 0 14px}
+.score b{font-size:56px;letter-spacing:-.03em;line-height:1}
+.score span{font-size:18px;color:var(--sub);font-weight:700}
+.parts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.parts div{background:#F4F6F9;border-radius:10px;padding:10px 12px}
+.parts span{display:block;font-size:12.5px;font-weight:700;color:var(--sub)}
+.parts b{font-size:24px}
+.parts small{color:var(--sub);font-weight:600}
+.prof{margin-top:auto;background:#F4F7FD;border-radius:10px;padding:12px 14px}
+.prof p{font-size:14.5px;line-height:1.55}
+.prof small{display:block;margin-top:6px;color:var(--sub);font-weight:700;font-size:12.5px}
+.items{padding:14px 20px}
+.grp{font-size:13px;font-weight:800;color:var(--sub);margin:4px 0 6px}
+.grp:not(:first-child){margin-top:12px}
+.gr{display:grid;grid-template-columns:130px 1fr 62px;align-items:center;gap:14px;padding:7px 8px;border-radius:8px;font-size:15px;transition:background .25s,box-shadow .25s}
+.gr .gn{font-weight:600}
+.gb{height:10px;border-radius:5px;background:#EEF0F4;overflow:hidden}
+.gb i{display:block;height:100%;width:0;background:var(--navy);border-radius:5px;transition:width 1s ease-out}
+.items.on .gb i{width:var(--w)}
+.gr.own .gb i{background:var(--c)}
+.gs{text-align:right;color:var(--sub);font-size:14px}
+.gs b{color:var(--ink);font-size:16px}
+.detail{max-height:0;overflow:hidden;transition:max-height .45s ease,margin .45s;font-size:14px;line-height:1.5;margin:0 8px}
+.detail.open{max-height:60px;margin:2px 8px 6px}
+.detail div{background:var(--c-soft);border-radius:8px;padding:8px 12px}
+.detail small{color:var(--sub)}
+
+/* 덮개(시작/끝) */
+.cover{position:absolute;inset:0;z-index:100;background:rgba(238,241,245,.94);display:grid;place-items:center;border-radius:14px;transition:opacity .4s}
+.cover.hide{transform:none}
+.cv{display:flex;align-items:center;gap:36px;background:#fff;border-radius:22px;padding:40px 48px;box-shadow:0 16px 40px rgba(20,30,50,.12)}
+.cv .av{width:150px;height:150px}
+.cvt small{font-size:14px;color:var(--c);font-weight:700}
+.cvt h1{font-size:32px;margin:6px 0 8px;letter-spacing:-.03em}
+.cvt p{font-size:16px;color:var(--sub);margin-bottom:22px}
+.cvt .btn{height:52px;padding:0 28px;font-size:17px;border-radius:12px}
+.cvt .muted{display:block;margin-top:14px}
+.pz{position:absolute;left:50%;top:260px;transform:translate(-50%,-50%);background:rgba(31,39,51,.82);color:#fff;font-weight:700;font-size:18px;border-radius:14px;padding:14px 22px;z-index:70;pointer-events:none;display:flex;align-items:center;gap:10px}
+
+/* 하단 조작 */
+.ctrl{flex:none;height:66px;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;border-top:1px solid var(--line);position:relative}
+.cb{height:40px;min-width:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#fff}
+.cb:hover{background:#F6F7F9}
+.cb.play{background:var(--navy);color:#fff;border-color:var(--navy);min-width:128px}
+.cb.play:hover{background:#273F72}
+.cb svg{width:16px;height:16px}
+.keys{position:absolute;right:24px;font-size:12px;color:#98A2B3}
+
+@keyframes blink{50%{opacity:0}}
+@keyframes ring{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.6);opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes bob{40%{transform:translateY(-4px)}}
+@keyframes fadein{from{opacity:0}}
+@keyframes flash{30%{background:#BFE0D2}}
+
+/* ---------- v2: 직접 눌러 보기 ---------- */
+.btn{position:relative}
+.cursor{transition:opacity .25s}
+.cursor.off{opacity:0}
+.tips{position:absolute;inset:0;pointer-events:none;z-index:85}
+.tip{position:absolute;transform:translate(-50%,calc(-100% - 14px));background:var(--navy);color:#fff;font-size:15px;font-weight:700;border-radius:11px;padding:9px 15px 12px;white-space:nowrap;display:flex;align-items:center;gap:8px;box-shadow:0 8px 20px rgba(29,52,97,.28);animation:tipin .3s ease-out,float 1.6s ease-in-out .3s infinite}
+.tip::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-top-color:var(--navy);border-bottom:0}
+.tip .tbar{position:absolute;left:12px;right:12px;bottom:5px;height:2.5px;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden}
+.tip .tbar b{display:block;height:100%;width:100%;background:#F6B26B}
+.tapme{animation:pulse 1.3s ease-out infinite;cursor:pointer}
+.pill.tapme rect{stroke:#F6B26B;stroke-width:4;animation:pstroke 1s ease-in-out infinite}
+.mine{outline:2.5px dashed var(--navy);outline-offset:3px}
+.mine::after{content:"내 선택";position:absolute;top:-12px;right:-8px;background:var(--navy);color:#fff;font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 6px;line-height:1.3}
+.btn.dim.mine,.qc.dim.mine{opacity:.85}
+.mission .lab.me{background:var(--navy);animation:pulse 1.3s ease-out infinite}
+
+/* ---------- v2: AI Facilitator ---------- */
+.s2 .left{min-height:0}
+.ai.mini{padding:12px 14px}
+.ai.mini .big{font-size:18px;margin:8px 0 3px}
+.fac{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 14px;border-color:#D9D5F5}
+.fh{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.fchat{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:7px;overflow:hidden}
+.cm{display:flex;gap:6px;align-items:flex-end;animation:rise .3s ease-out}
+.cm p{font-size:13.5px;line-height:1.45;padding:7px 11px;border-radius:11px;max-width:262px}
+.cm.ai p{background:var(--ai-soft);color:#2D2766;border-bottom-left-radius:3px}
+.cm.me{justify-content:flex-end}
+.cm.me p{background:var(--c-soft);border-bottom-right-radius:3px}
+.am{flex:none;font-size:9.5px;font-weight:800;color:#fff;background:var(--ai);border-radius:4px;padding:1px 4px;margin-bottom:5px}
+.fchat .empty2{margin:auto;color:#A9A3D6;font-size:13px;text-align:center;line-height:1.5}
+.qchips{display:flex;gap:6px;margin-top:10px}
+.qc{flex:1;position:relative;font-size:13px;font-weight:700;border:1.5px solid #CFC9F2;color:var(--ai);background:#fff;border-radius:999px;padding:8px 6px;transition:transform .12s,background .2s,color .2s,opacity .2s}
+.qc.sel{background:var(--ai);color:#fff;border-color:var(--ai)}
+.qc.dim{opacity:.4}
+.field{margin-bottom:9px}
+.field label small{display:block;font-size:11px;color:var(--ai);font-weight:700;margin-top:1px}
+.box.auto{background:var(--ai-soft);border-color:#D9D5F5;font-size:14px;color:#3B3486}
+.flashin{animation:rise .45s ease-out}
+.fact{justify-content:space-between;align-items:center}
+
+/* ---------- v2: 끝 화면 선택 요약 ---------- */
+.picks{margin:-6px 0 20px;display:flex;flex-direction:column;gap:6px;min-width:420px}
+.picks:empty{display:none}
+.pk{display:flex;align-items:center;gap:10px;background:#F6F7F9;border-radius:9px;padding:8px 12px;font-size:14px}
+.pk span{color:var(--sub);font-weight:600;flex:1}
+.pk b{color:var(--navy)}
+.pk em{font-style:normal;font-size:12.5px;color:var(--sub);background:#fff;border-radius:6px;padding:2px 8px}
+.pk em.same{color:var(--ok);font-weight:700}
+
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(246,178,107,.85)}70%{box-shadow:0 0 0 13px rgba(246,178,107,0)}100%{box-shadow:0 0 0 0 rgba(246,178,107,0)}}
+@keyframes pstroke{50%{stroke-width:7}}
+@keyframes tipin{from{opacity:0;transform:translate(-50%,calc(-100% - 4px))}}
+.tip.below{transform:translate(-50%,14px);animation:tipin2 .3s ease-out,float2 1.6s ease-in-out .3s infinite}
+.tip.below::after{bottom:auto;top:-7px;border:7px solid transparent;border-bottom-color:var(--navy);border-top:0}
+@keyframes tipin2{from{opacity:0;transform:translate(-50%,4px)}}
+@keyframes float2{50%{transform:translate(-50%,20px)}}
+@keyframes float{50%{transform:translate(-50%,calc(-100% - 20px))}}
+
+/* ---------- C3 추가 ---------- */
+.lv.x{background:#FDE8E6;color:var(--bad)}
+.field{grid-template-columns:104px 1fr}
+.tb{width:100%;border-collapse:collapse;font-size:14.5px}
+.tb th{font-size:12.5px;color:var(--sub);text-align:right;padding:6px 10px;border-bottom:1.5px solid var(--line);font-weight:700}
+.tb td{padding:9px 10px;border-bottom:1px solid #F0F2F5;text-align:right;font-weight:600}
+.tb th:first-child,.tb td:first-child{text-align:left}
+.tb tr{transition:background .25s}
+.tb tr.hl td{background:var(--c-soft)}
+.rad{display:flex;flex-direction:column;gap:8px}
+.rd{position:relative;display:flex;align-items:center;gap:10px;text-align:left;border:1.5px solid #D3D9E3;border-radius:10px;padding:11px 13px;font-size:14.5px;font-weight:600;background:#fff;transition:transform .12s,background .2s,border-color .2s,opacity .2s}
+.rd i{width:16px;height:16px;border:2px solid #B8C0CC;border-radius:50%;flex:none;transition:border-color .2s,background .2s}
+.rd.sel{border-color:var(--c);background:var(--c-soft)}
+.rd.sel i{border-color:var(--c);background:radial-gradient(var(--c) 42%,#fff 48%)}
+.rd.dim{opacity:.45}
+.rd.dim.mine{opacity:.85}
+.mapc .note{margin-top:12px}
+.gr{grid-template-columns:128px 1fr 104px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-row">
+    <div class="logo">L</div>
+    <div class="top-title">LearnOn 수업 체험 데모</div>
+    <div class="top-sub">실험심리학 실습 · 복합형(탐구·검증)</div>
+    <div class="badge">사용자 평가용 · 화면과 점수는 예시예요</div>
+  </div>
+  <nav class="chapters" id="chapters"></nav>
+  <div class="mission"><span class="lab">지금 연세가 할 일</span><span id="mission">시작하기를 누르면 연세가 수업을 보여 줘요</span></div>
+</header>
+
+<main class="viewport" id="vp">
+  <div class="stage" id="stage">
+    <div class="win">
+      <div class="chrome"><i></i><i></i><i></i><div class="url">learnon · 실험심리학 실습 · 7팀 팀 공간</div><div class="rec" id="rec">화면 녹화</div></div>
+      <div class="lms">
+        <div class="lg">L</div><div class="nm">LearnOn</div><div class="crs">실험심리학 실습 (PSY2303-01)</div>
+        <div class="me"><span class="pa" style="background:#194A3B;width:26px;height:26px;font-size:12px">연</span>김연세 · 7팀</div>
+      </div>
+      <div class="subbar">
+        <span class="step" id="stepchip">① 과제 공지</span>
+        <div class="cond"><span>기억 점수 100점 만점</span><span>집단별 10명</span><span>가상 평균값</span></div>
+      </div>
+      <div class="content" id="content"></div>
+      <div class="ov" id="ov"></div>
+    </div>
+
+    <div class="guide">
+      <div class="av" id="av" data-m="smile"></div>
+      <div class="bubble" id="bubble"><div class="who">김연세 · 심리학과 2학년</div><div class="txt" id="btxt"></div></div>
+    </div>
+
+    <div class="cursor" id="cursor">
+      <div class="ring"></div>
+      <svg width="26" height="30" viewBox="0 0 26 30"><path d="M2 1.5 L2 24 L8 18.5 L12 27.5 L16 25.8 L12 17 L20 17 Z" fill="#1F2733" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+    </div>
+
+    <div class="tips" id="tips"></div>
+
+    <div class="pz hide rv" id="pz"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="3" y="2" width="4" height="14" rx="1" fill="#fff"/><rect x="11" y="2" width="4" height="14" rx="1" fill="#fff"/></svg>일시정지 · 화면을 누르면 다시 재생</div>
+
+    <div class="cover rv" id="cover">
+      <div class="cv">
+        <div class="av" id="av2" data-m="smile"></div>
+        <div class="cvt">
+          <small>LearnOn 수업 체험 데모</small>
+          <h1>연세의 ‘실험심리학 실습’ 수업 따라 보기</h1>
+          <p>심리학과 2학년 김연세 · 4인 팀 탐구 프로젝트 · 약 5분</p>
+          <button class="btn" id="startBtn">▶&nbsp; 시작하기</button>
+          <span class="muted">중간중간 직접 눌러 보는 순간이 있어요 · 그 외에 화면을 누르면 잠깐 멈춰요</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="cover rv hide" id="endCover">
+      <div class="cv">
+        <div class="av" id="av3" data-m="smile"></div>
+        <div class="cvt">
+          <small>체험 끝</small>
+          <h1>연세의 수업을 모두 봤어요</h1>
+          <p>위쪽 장면 막대를 누르면 원하는 장면만 다시 볼 수 있어요.</p>
+          <div class="picks" id="picks"></div>
+          <button class="btn" id="againBtn">↺&nbsp; 처음부터 다시 보기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="ctrl">
+  <button class="cb" id="prevBtn" title="이전 장면 (←)"><svg viewBox="0 0 16 16"><path d="M3 2v12M13 2L5 8l8 6z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>이전 장면</button>
+  <button class="cb play" id="playBtn"><span id="playIc"></span><span id="playTx">시작</span></button>
+  <button class="cb" id="nextBtn" title="다음 장면 (→)">다음 장면<svg viewBox="0 0 16 16"><path d="M13 2v12M3 2l8 6-8 6z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+  <button class="cb" id="speedBtn" title="재생 속도">속도 1×</button>
+  <span class="keys">스페이스 재생/정지 · ← → 장면 이동</span>
+</footer>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= 캐릭터 ================= */
+const AVATAR = `<svg viewBox="0 0 120 120">
+  <path d="M2 126c2-24 15-38 36-42h44c21 4 34 18 36 42z" fill="#EFE7D6"/>
+  <g transform="translate(4.8,-6) scale(.92)"><path d="M30 58c0-22 13-37 30-37s30 15 30 37v20c0 5-4 8-8 8H38c-4 0-8-3-8-8z" fill="#3A2A22"/></g>
+  <rect x="53" y="62" width="14" height="22" rx="5" fill="#F2C9A6"/>
+  <path d="M38 84h44c3 13 5 27 6 42H32c1-15 3-29 6-42z" fill="#194A3B"/>
+  <path d="M38 84c-4 12-6 26-6 42M82 84c4 12 6 26 6 42" stroke="#D8CDB5" stroke-width="1.4" fill="none"/>
+  <path d="M51 84l9 11 9-11z" fill="#fff"/>
+  <path d="M44 81c4 10 10 15 16 15s12-5 16-15" fill="none" stroke="#194A3B" stroke-width="7.5" stroke-linecap="round"/>
+  <path d="M44 81c4 10 10 15 16 15s12-5 16-15" fill="none" stroke="#EFE7D6" stroke-width="1.2" transform="translate(0,2)"/>
+  <path d="M44 81c4 10 10 15 16 15s12-5 16-15" fill="none" stroke="#EFE7D6" stroke-width="1.2" transform="translate(0,-1.4)"/>
+  <circle cx="60" cy="104" r="1.9" fill="#EFE7D6"/><circle cx="60" cy="114" r="1.9" fill="#EFE7D6"/>
+  <text x="74.5" y="113" text-anchor="middle" font-size="17" font-weight="900" font-family="'Arial Black','Pretendard Variable',sans-serif" fill="#EFE7D6" stroke="#7FC4A8" stroke-width=".7">Y</text>
+  <g transform="translate(4.8,-6) scale(.92)">
+    <ellipse cx="60" cy="58" rx="23" ry="25" fill="#F7D6BA"/>
+    <path d="M36 54c3-17 14-24 25-24 12 0 21 8 23 21-10-2-19-8-24-15-5 9-14 16-24 18z" fill="#3A2A22"/>
+    <ellipse cx="46" cy="67" rx="4.5" ry="2.6" fill="#F2A79C" opacity=".6"/>
+    <ellipse cx="74" cy="67" rx="4.5" ry="2.6" fill="#F2A79C" opacity=".6"/>
+    <g class="mo smile"><circle cx="51" cy="59" r="2.6" fill="#2B2320"/><circle cx="69" cy="59" r="2.6" fill="#2B2320"/><path d="M53 69q7 7 14 0" fill="none" stroke="#7A3B2E" stroke-width="2.6" stroke-linecap="round"/></g>
+    <g class="mo think"><circle cx="52" cy="56.5" r="2.5" fill="#2B2320"/><circle cx="70" cy="56.5" r="2.5" fill="#2B2320"/><path d="M45 50l10 1.5M65 51.5l10-1.5" stroke="#3A2A22" stroke-width="2" stroke-linecap="round"/><path d="M55 71h9" stroke="#7A3B2E" stroke-width="2.6" stroke-linecap="round"/><circle cx="96" cy="30" r="3" fill="#C9B8A6"/><circle cx="104" cy="22" r="4.5" fill="#C9B8A6"/></g>
+    <g class="mo wow"><circle cx="51" cy="58" r="3.2" fill="#2B2320"/><circle cx="69" cy="58" r="3.2" fill="#2B2320"/><path d="M45 49l10-1.5M65 47.5l10 1.5" stroke="#3A2A22" stroke-width="2" stroke-linecap="round"/><ellipse cx="60" cy="71" rx="3.6" ry="4.4" fill="#7A3B2E"/></g>
+  </g>
+</svg>`;
+['av','av2','av3'].forEach(id => document.getElementById(id).innerHTML = AVATAR);
+
+/* ================= 재생 엔진 ================= */
+const S = { i:0, token:0, paused:false, speed:1, started:false, ended:false, scale:1 };
+const ABORT = Symbol('abort');
+const $ = (s, r = document) => r.querySelector(s);
+const stage = $('#stage'), content = $('#content'), cursor = $('#cursor'), ov = $('#ov');
+let cx = 640, cy = 330;
+
+function wait(ms){
+  const tok = S.token;
+  return new Promise((res, rej) => {
+    let left = ms, last = performance.now();
+    const tick = now => {
+      if (tok !== S.token) return rej(ABORT);
+      const dt = Math.min(100, now - last); last = now;
+      if (!S.paused) left -= dt * S.speed;
+      if (left <= 0) res(); else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+function tween(ms, fn){
+  const tok = S.token;
+  return new Promise((res, rej) => {
+    let t = 0, last = performance.now();
+    const tick = now => {
+      if (tok !== S.token) return rej(ABORT);
+      const dt = Math.min(100, now - last); last = now;
+      if (!S.paused) t += dt * S.speed;
+      const p = Math.min(1, t / ms);
+      fn(p);
+      if (p >= 1) res(); else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+const ease = p => p < .5 ? 4*p*p*p : 1 - Math.pow(-2*p + 2, 3) / 2;
+const el = s => typeof s === 'string' ? $(s, stage) : s;
+
+function rel(node){
+  const s = stage.getBoundingClientRect(), r = node.getBoundingClientRect();
+  return { x:(r.left - s.left) / S.scale, y:(r.top - s.top) / S.scale, w:r.width / S.scale, h:r.height / S.scale };
+}
+function setCursor(x, y){ cx = x; cy = y; cursor.style.transform = `translate(${x}px,${y}px)`; }
+
+async function move(sel, fx = .5, fy = .55){
+  const r = rel(el(sel));
+  const tx = r.x + r.w * fx, ty = r.y + r.h * fy, sx = cx, sy = cy;
+  const ms = Math.min(1000, 320 + Math.hypot(tx - sx, ty - sy) * .8);
+  await tween(ms, p => { const e = ease(p); setCursor(sx + (tx - sx) * e, sy + (ty - sy) * e); });
+}
+async function click(sel, after){
+  const node = el(sel);
+  await move(node);
+  await wait(140);
+  cursor.classList.remove('clk'); void cursor.offsetWidth; cursor.classList.add('clk');
+  node.classList.add('pressed');
+  await wait(170);
+  node.classList.remove('pressed');
+  if (after) after(node);
+  await wait(320);
+}
+async function type(sel, text, opt = {}){
+  const node = el(sel);
+  if (opt.click !== false) await click(node);
+  node.classList.add('typing');
+  if (node.classList.contains('box')) node.classList.add('focus');
+  for (const ch of text){ node.textContent += ch; await wait(ch === ' ' ? 35 : 58); }
+  await wait(350);
+  node.classList.remove('typing', 'focus');
+}
+async function look(sel, ms = 2200, fx, fy){
+  const node = el(sel);
+  await move(node, fx, fy);
+  node.classList.add('focus');
+  await wait(ms);
+  node.classList.remove('focus');
+}
+
+const av = $('#av'), bubble = $('#bubble'), btxt = $('#btxt');
+function sayNow(html, mood){
+  btxt.innerHTML = html;
+  bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop');
+  av.classList.remove('talk'); void av.offsetWidth; av.classList.add('talk');
+  if (mood) av.dataset.m = mood;
+}
+async function say(html, mood, extra = 0){
+  sayNow(html, mood);
+  await wait(1000 + html.replace(/<[^>]+>/g, '').length * 62 + extra);
+}
+const show = sel => el(sel).classList.remove('hide');
+async function reveal(sel, ms = 500){ show(sel); await wait(ms); }
+function chip(text){ const c = $('#stepchip'); c.textContent = text; c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }
+function pick(node){ node.classList.add('sel'); [...node.parentNode.children].forEach(b => { if (b !== node) b.classList.add('dim'); }); }
+async function swap(target, html){
+  const node = el(target);
+  node.classList.add('fade'); await wait(300);
+  node.innerHTML = html;
+  node.classList.remove('fade'); await wait(350);
+}
+async function toast(text, ms = 1900){
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = text; ov.appendChild(t);
+  await wait(ms); t.remove();
+}
+
+/* ================= 직접 눌러 보기 ================= */
+const tips = $('#tips');
+const TAP_IC = '<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.2" fill="#F6B26B"/><circle cx="8" cy="8" r="6.6" fill="none" stroke="#F6B26B" stroke-width="1.5" opacity=".6"/></svg>';
+S.picks = {}; S.waitFor = null; S.qi = 0;
+
+function ripple(){ cursor.classList.remove('clk'); void cursor.offsetWidth; cursor.classList.add('clk'); }
+function addTip(node, text, below){
+  const r = rel(node), t = document.createElement('div');
+  t.className = 'tip' + (below ? ' below' : '');
+  t.innerHTML = `${TAP_IC}<span>${text}</span><i class="tbar"><b></b></i>`;
+  t.style.left = (r.x + r.w / 2) + 'px';
+  t.style.top = (below ? r.y + r.h : r.y) + 'px';
+  tips.appendChild(t);
+  return t;
+}
+function setTurn(on, text){
+  const lab = $('.mission .lab');
+  lab.textContent = on ? '지금 내 차례!' : '지금 연세가 할 일';
+  lab.classList.toggle('me', on);
+  $('#mission').textContent = on ? `${text} · 반짝이는 곳을 눌러 주세요 (가만히 있으면 연세가 대신 해요)` : SCENES[S.i].mission;
+}
+/* 참가자가 누를 때까지 기다림. 시간이 지나면 null(연세가 대신 진행) */
+function waitTap(targets, bar, ms = 11000){
+  const tok = S.token;
+  return new Promise((res, rej) => {
+    let left = ms, last = performance.now(), done = false;
+    const end = v => { if (done) return; done = true; S.waitFor = null; res(v); };
+    S.waitFor = { targets, resolve: hit => { S.paused = false; syncUI(); end(hit); } };
+    const tick = now => {
+      if (done) return;
+      if (tok !== S.token){ done = true; return rej(ABORT); }
+      const dt = Math.min(100, now - last); last = now;
+      if (!S.paused) left -= dt * S.speed;
+      if (bar) bar.style.width = Math.max(0, left / ms * 100) + '%';
+      if (left <= 0) end(null); else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+async function yourTurn(sel, label, after){
+  const node = el(sel);
+  cursor.classList.add('off');
+  node.classList.add('tapme');
+  const tip = addTip(node, label);
+  setTurn(true, label);
+  let hit;
+  try { hit = await waitTap([node], tip.querySelector('.tbar b')); }
+  finally { node.classList.remove('tapme'); tip.remove(); setTurn(false); }
+  if (hit){
+    const r = rel(node); setCursor(r.x + r.w / 2, r.y + r.h * .55);
+    cursor.classList.remove('off'); ripple();
+    node.classList.add('pressed'); await wait(170); node.classList.remove('pressed');
+    if (after) after(node);
+    await wait(350);
+  } else {
+    cursor.classList.remove('off');
+    await click(node, after);
+  }
+}
+/* 여러 개 중 하나 고르기. 고른 번호(못 고르면 -1) */
+async function yourPick(sels, label, below){
+  const nodes = sels.map(s => el(s));
+  cursor.classList.add('off');
+  nodes.forEach(n => n.classList.add('tapme'));
+  const tip = addTip(nodes[0].parentNode, label, below);
+  setTurn(true, label);
+  let hit;
+  try { hit = await waitTap(nodes, tip.querySelector('.tbar b')); }
+  finally { nodes.forEach(n => n.classList.remove('tapme')); tip.remove(); setTurn(false); }
+  cursor.classList.remove('off');
+  if (!hit) return -1;
+  const r = rel(hit); setCursor(r.x + r.w / 2, r.y + r.h * .55); ripple();
+  hit.classList.add('mine', 'pressed'); await wait(170); hit.classList.remove('pressed');
+  await wait(400);
+  return nodes.indexOf(hit);
+}
+function record(label, i, names, j){ S.picks[label] = { mine: i < 0 ? null : names[i], jiwoo: j == null ? null : names[j] }; }
+async function react(i, j, name, why){
+  if (i === j) await say('오, 저랑 같은 선택이에요!', 'wow');
+  else await say(`저는 ‘${name}’을 골랐어요. ${why}`, 'smile');
+}
+function chat(who, html){
+  const box = el('#fchat'); const e = box.querySelector('.empty2'); if (e) e.remove();
+  box.insertAdjacentHTML('beforeend', `<div class="cm ${who}">${who === 'ai' ? '<span class="am">AI</span>' : ''}<p>${html}</p></div>`);
+}
+async function chatType(text){
+  chat('me', '');
+  await type(el('#fchat').lastElementChild.querySelector('p'), text, { click:false });
+}
+const PEOPLE = {
+  A:{n:'연세', r:'기록 담당', c:'#194A3B'},
+  B:{n:'민재', r:'팀원', c:'#4F74C8'},
+  C:{n:'유나', r:'팀원', c:'#BE4F86'},
+  D:{n:'지호', r:'팀원', c:'#B5651D'}
+};
+const pa = k => `<span class="pa" style="background:${PEOPLE[k].c}">${PEOPLE[k].n[0]}</span>`;
+
+/* ================= C3 시연 데이터 (기능명세서 §7-2-7) ================= */
+const D = {
+  notes:[['B','음악이 집중을 도왔을 수 있어.'],['C','연습 시간이 길었을 수도 있어.'],['D','두 조건이 함께 바뀌면 어떻게 구분하지?']],
+  first:[['음악 있음',40,85],['음악 없음',20,70]],
+  br:[
+    {id:'A', short:'시간 통일 + 음악 비교', label:'연습 40분으로 통일하고 음악 유무 비교', rows:[['음악 있음',40,82],['음악 없음',40,81]],
+     reason:'연습 시간을 고정해 음악에 따른 차이를 본다.', pred:['음악 집단이 높다','두 집단이 비슷하다'], dec:'수정',
+     ev:'15점 차이가 1점으로 줄어 음악만으로 설명하기 어렵다.', lim:'표본이 작아 작은 효과까지 배제할 수 없다.'},
+    {id:'B', short:'음악 끄고 시간 비교', label:'음악을 끄고 연습 40분과 20분 비교', rows:[['음악 없음',40,81],['음악 없음',20,71]],
+     reason:'음악 없이도 시간에 따라 차이가 생기는지 본다.', pred:['두 집단이 비슷하다','40분 집단이 높다'], dec:'수정',
+     ev:'음악 없이도 10점 차이가 있어 연습 시간의 영향이 가능하다.', lim:'음악 자체의 효과는 이 비교로 알 수 없다.'},
+    {id:'C', short:'인원만 늘려 반복', label:'기존 두 조건 그대로 집단별 인원만 늘려 반복', rows:[['음악 있음',40,84],['음악 없음',20,70]],
+     reason:'인원을 늘려 처음 차이가 반복되는지 본다.', pred:['음악 집단이 높다','40분 집단이 높다'], dec:'보류',
+     ev:'14점 차이가 반복됐다.', lim:'여전히 두 조건이 함께 바뀌어 원인을 가릴 수 없다.'}
+  ],
+  ind:{
+    first:[['알림 켬',8,72],['알림 끔',2,90]],
+    ch:['난도 높은 문항 수를 같게 하고 알림 유무 비교','두 집단 모두 알림을 끄고 난도 높은 문항 수만 변경','기존 조건으로 인원만 늘려 반복'],
+    chShort:['난도 통일 + 알림 비교','알림 끄고 난도만 변경','기존 조건 인원만 늘려 반복'],
+    follow:[['알림 켬',5,80],['알림 끔',5,83]]
+  }
+};
+const DEC = ['유지','수정','보류'];
+const AIS = [['최초 예측·판정 기준','✕'],['자료 분석','○'],['비교안 검토','△'],['비교 확정·최종 해석','✕'],['개인 적용','✕']];
+
+/* ================= 공통 조각 ================= */
+const member = (k, me) => `<div class="mem${me ? ' me' : ''}">${pa(k)}<div><b>${PEOPLE[k].n}</b><small>${PEOPLE[k].r}</small></div></div>`;
+const tbl = (h, rows, id) => `<table class="tb"><thead><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr${id ? ` id="${id}${i}"` : ''}>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const HF = ['음악 조건','연습 시간(분)','평균 기억 점수(점)'];
+const HI = ['알림 상태','어려운 문항 수(10개 중)','평균 독해 점수(점)'];
+const field = (label, id, cls = '') => `<div class="field"><label>${label}</label><div class="box${cls}" id="${id}"></div></div>`;
+const opts3 = pre => `<div class="opts">${DEC.map((d, i) => `<button class="btn ghost" id="${pre}${i}">${d}</button>`).join('')}</div>`;
+const grow = (name, s, m, lv, id, mine) => `<div class="gr${mine ? ' own' : ''}"${id ? ` id="${id}"` : ''}><span class="gn">${name}</span><div class="gb"><i style="--w:${s / m * 100}%"></i></div><span class="gs"><b>${s}</b> / ${m} · ${lv}</span></div>`;
+const confirmBox = (t, p, no, yes) => ov.insertAdjacentHTML('beforeend', `<div class="modal-bg" id="mbg"><div class="modal"><b>${t}</b><p>${p}</p><div class="mact"><button class="btn ghost">${no}</button><button class="btn" id="m-yes">${yes}</button></div></div></div>`);
+const vi = () => S.vi || 0;
+
+const I1 = () => `<div class="fhead"><b>1차 응답 I1</b><span class="muted">혼자 판단하는 단계</span></div>
+  <div class="rad" id="s6-rad">${D.ind.ch.map((c, i) => `<button class="rd" id="i-${i}"><i></i><span>${c}</span></button>`).join('')}</div>
+  <div style="margin-top:12px">${field('이유', 'f-ir')}${field('잠정 판단', 'f-ii')}</div>
+  <button class="btn wide" id="s6-lock">1차 응답 확정</button>`;
+const I2 = () => `<div class="fhead"><b>후속 판단 I2</b><span class="muted">공통 자료로 다시 검토</span><span class="stamp rv hide" id="s6-stamp">✓ 제출됨</span></div>
+  <div class="note" style="margin:0 0 8px">다음은 <b>모든 학생에게 같은 자료</b>예요. 내가 고른 실험과 다를 수 있어요.</div>
+  <div class="q" style="margin-top:6px">처음 판단은?</div>${opts3('u-')}
+  <div style="margin-top:12px">${field('근거 수치', 'f-ie')}${field('남은 한계', 'f-il')}</div>
+  <button class="btn wide" id="s6-sub">I2 제출</button>`;
+
+/* ================= 장면 ================= */
+const SCENES = [
+/* ---------- 1. 과제 확인 (1주 ①) ---------- */
+{
+  name:'과제 확인', chip:'① 과제 공지 · 1주',
+  mission:'과제와 AI 사용 규칙을 확인하고, 팀 검증과 개인 적용의 비율 살펴보기',
+  html:() => `<div class="s1a">
+    <div class="card notice">
+      <span class="tag" style="align-self:flex-start">과제 공지 · 1주차</span>
+      <h2 style="font-size:26px;line-height:1.3">음악을 들으며 연습하면<br>기억 점수가 높아질까?</h2>
+      <p class="lead">두 가지 설명을 가려낼 자료를 직접 고르고,<br>새 증거로 판단을 고쳐 보는 탐구 프로젝트예요.</p>
+      <div class="split" id="s1-score"><div><span>팀 검증</span><b>60</b></div><div><span>개인 적용</span><b>40</b></div></div>
+      <div class="members">${member('A', true)}${member('B')}${member('C')}${member('D')}</div>
+    </div>
+    <div class="side">
+      <button class="btn ghost" id="s1-aibtn">AI 활용 단계표 보기</button>
+      <div class="card aiscale rv hide" id="s1-aiscale">
+        ${AIS.map(([a, l]) => `<div class="row"><span>${a}</span><i class="lv ${l === '✕' ? 'x' : l === '○' ? 'o' : 't'}">${l}</i></div>`).join('')}
+        <div class="legend"><span><i class="lv o">○</i>자유롭게</span><span><i class="lv t">△</i>질문만</span><span><i class="lv x">✕</i>직접</span></div>
+      </div>
+    </div>
+  </div>`,
+  steps:[
+    () => say('안녕하세요! 심리학과 2학년 <b>김연세</b>예요. 제 실험심리학 수업을 같이 볼까요?', 'smile'),
+    async () => { sayNow('이번 프로젝트의 질문은 <b>‘음악을 들으며 연습하면 기억 점수가 높아질까?’</b>예요.'); await look('.notice h2', 3000, .3, .5); },
+    async () => { sayNow('4명이 한 팀이고, 점수는 <b>팀 검증 60 + 개인 적용 40</b>이에요.'); await look('#s1-score', 2600); },
+    () => say('보다 보면 <b>직접 눌러 볼 차례</b>가 와요. 반짝이는 곳을 눌러 주세요!', 'wow'),
+    async () => {
+      sayNow('AI는 어디까지 써도 될까요? 단계표를 열어 줄래요?', 'think');
+      await yourTurn('#s1-aibtn', 'AI 활용 단계표 열기', () => show('#s1-aiscale'));
+      await wait(700);
+    },
+    async () => { sayNow('자료 분석은 <b>○</b>, 비교안 검토는 <b>△</b>. 예측·결론·개인 적용은 <b>직접</b> 해요.', 'smile'); await look('#s1-aiscale', 3800, .5, .4); }
+  ]
+},
+/* ---------- 2. 두 설명과 판정 기준 (2주 ②) ---------- */
+{
+  name:'두 설명 세우기', chip:'② 검증표 ① · 2주',
+  mission:'내 예상을 먼저 적고, 팀과 두 설명·판정 기준을 합의해 검증표 ① 확정하기',
+  html:() => `<div class="s2">
+    <div class="left">
+      <div class="card" id="s2-pers"><div class="fh"><span class="tag">개인 예상</span><span class="muted">점수에 안 들어가요</span></div><div class="box" id="f-pers"></div></div>
+      <div class="card fac rv hide" id="s2-notes"><div class="fh"><span class="tag">팀 메모</span><span class="muted">팀원 예시</span></div>
+        <div style="display:flex;flex-direction:column;gap:7px">${D.notes.map(([k, t]) => `<div class="memo">${pa(k)}<span>${t}</span></div>`).join('')}</div></div>
+    </div>
+    <div class="card form">
+      <div class="fhead"><b>팀 검증표 ①</b><span class="muted">두 설명과 판정 기준</span><span class="stamp rv hide" id="s2-stamp">✓ 최초 예측 잠금</span></div>
+      ${field('설명 1 · 음악', 'f-h1')}${field('설명 2 · 시간', 'f-h2')}${field('음악이 맞다면', 'f-p1')}${field('시간이 맞다면', 'f-p2')}${field('보류 조건', 'f-hold')}
+      <div class="fact"><span class="muted">AI ✕ · 직접 판단하는 단계</span><button class="btn" id="s2-ok">검증표 ① 확정</button></div>
+    </div>
+  </div>`,
+  steps:[
+    async () => { sayNow('먼저 <b>내 생각</b>부터 적어요. 이건 점수에 안 들어가요.'); await wait(600); await type('#f-pers', '음악이 집중을 도울 것 같다.'); },
+    async () => { sayNow('저장하면 팀 메모가 열려요. 팀원들은 생각이 조금씩 달랐네요.', 'think'); await reveal('#s2-notes', 600); await look('#s2-notes', 3000, .5, .55); },
+    () => say('음악 때문일까, 연습 시간 때문일까? 두 설명을 한 문장씩 정리해요.', 'think'),
+    async () => { await type('#f-h1', '음악만 영향을 준다.'); await type('#f-h2', '연습 시간만 영향을 준다.'); },
+    async () => { sayNow('각 설명이 맞다면 <b>어떤 결과</b>가 나올지도 미리 적어 둬요.', 'smile'); await type('#f-p1', '같은 시간에도 음악 집단이 높다.'); await type('#f-p2', '같은 시간이면 비슷하다.'); },
+    () => type('#f-hold', '작은 차이만 보이고 변동을 모르면 보류한다.'),
+    async () => {
+      sayNow('확정은 직접 눌러 줄래요? 확정하면 <b>최초 예측이 잠겨요</b>.', 'smile');
+      await yourTurn('#s2-ok', '검증표 ① 확정하기', n => { n.textContent = '확정 완료'; n.classList.add('done'); show('#s2-stamp'); });
+    },
+    () => say('이 처음 예측이 나중에 결론을 바꿀 때의 기준이 돼요.', 'smile')
+  ]
+},
+/* ---------- 3. 첫 자료 분석 (3주 ③) ---------- */
+{
+  name:'첫 자료 분석', chip:'③ 검증표 ① · 3주',
+  mission:'첫 자료에서 두 집단의 차이를 찾고, 잠정 판단과 아직 모르는 점 적기',
+  html:() => `<div class="s3">
+    <div class="card mapc"><div class="mhead"><b>첫 자료</b><span class="muted">기억 점수 100점 만점 · 높을수록 더 많이 기억</span></div>
+      <div id="s3-tb" style="margin-top:14px">${tbl(HF, D.first, 'fr')}</div>
+      <div class="note"><b>표본</b>집단별 10명 · 모두 가상 평균값이에요</div>
+    </div>
+    <div class="card panel">
+      <div class="fhead"><b>팀 검증표 ① 분석</b><span class="stamp rv hide" id="s3-stamp">✓ 분석 저장됨</span></div>
+      <div class="aibox" style="padding:10px 14px"><div style="display:flex;align-items:center;gap:10px"><span class="aichip">AI ○ 자료 분석</span><button class="btn ghost" id="s3-aibtn" style="height:32px;font-size:13px">차이 계산</button></div>
+        <p class="rv hide" id="s3-airep" style="font-size:14.5px;margin-top:8px">“85−70은 15점, 40−20은 20분입니다. 원자료에서 각 값의 단위를 확인해 보세요.”</p></div>
+      <div style="display:flex;gap:12px;margin-top:12px">
+        <div class="field" style="flex:1;grid-template-columns:72px 1fr"><label>점수 차</label><div class="box" id="f-gap"></div></div>
+        <div class="field" style="flex:1;grid-template-columns:72px 1fr"><label>시간 차</label><div class="box" id="f-min"></div></div>
+      </div>
+      ${field('잠정 설명', 'f-init')}${field('아직 모르는 점', 'f-unk')}
+      <button class="btn wide" id="s3-save">분석 저장</button>
+    </div>
+  </div>`,
+  steps:[
+    async () => { sayNow('첫 자료가 열렸어요. 음악을 들은 집단이 더 높네요.'); await look('#s3-tb', 3000, .5, .5); },
+    async () => {
+      sayNow('차이 계산은 AI에게 맡겨도 돼요 <b>(○)</b>. 눌러 볼래요?', 'think');
+      await yourTurn('#s3-aibtn', '차이 계산 눌러 보기', () => show('#s3-airep'));
+      await wait(1500);
+    },
+    async () => { sayNow('AI가 준 값은 그대로 믿지 말고, <b>원자료에서 직접 확인</b>해요.', 'smile'); await type('#f-gap', '15점'); await type('#f-min', '20분'); },
+    () => say('점수는 15점 차이인데, <b>연습 시간도 20분 차이</b>? 두 가지가 같이 달라졌네요!', 'wow'),
+    async () => { await type('#f-init', '음악 효과일 가능성이 있다.'); await type('#f-unk', '연습 시간도 달라 원인이 불명확하다.'); },
+    async () => { await click('#s3-save', n => { n.textContent = '✓ 분석 저장'; n.classList.add('done'); show('#s3-stamp'); }); await toast('분석 저장 · 비교안이 공개됐어요'); }
+  ]
+},
+/* ---------- 4. 한 번의 추가 검증 (4주 ④) ---------- */
+{
+  name:'추가 검증 고르기', chip:'④ 검증표 ② · 4주',
+  mission:'추가 검증 1회를 어디에 쓸지 고르고, 예상 결과를 적은 뒤 확정하기',
+  html:() => `<div class="s3">
+    <div class="card mapc"><div class="mhead"><b>추가 검증 · 단 1회</b><span class="muted">어떤 비교를 확인할지 골라요</span></div>
+      <div class="rad" id="s4-rad" style="margin-top:16px">${D.br.map(b => `<button class="rd" id="b-${b.id}"><i></i><span>${b.label}</span></button>`).join('')}</div>
+      <div class="note" style="margin-top:auto">정답 표시나 추천 순위는 없어요. 확정하면 다른 비교의 결과는 볼 수 없어요.</div>
+    </div>
+    <div class="card panel">
+      <div class="fhead"><b>팀 검증표 ②</b><span class="muted">선택과 예상 결과</span></div>
+      ${field('선택 이유', 'f-why')}${field('설명 1 예상', 'f-e1')}${field('설명 2 예상', 'f-e2')}
+      <div class="aibox" style="padding:10px 14px"><div style="display:flex;align-items:center;gap:10px"><span class="aichip">AI △ 비교안 검토</span><button class="btn ghost" id="v-ai" style="height:32px;font-size:13px">놓친 조건 확인</button></div>
+        <p class="rv hide" id="v-airep" style="font-size:14.5px;margin-top:8px">“선택한 두 집단에서 함께 달라지는 조건이 몇 개인가요? 두 설명이 같은 결과를 예측할 수도 있나요?”</p></div>
+      <button class="btn wide" id="v-ok">비교 확정</button>
+    </div>
+  </div>`,
+  steps:[
+    async () => { sayNow('이번엔 추가 검증이 <b>딱 한 번</b>이에요. 어떤 비교가 두 설명을 가장 잘 가를까요?', 'think'); await look('#s4-rad', 3000, .5, .5); },
+    async () => {
+      sayNow('여러분이라면 어떤 비교를 확인할래요?', 'think');
+      const i = await yourPick(['#b-A', '#b-B', '#b-C'], '당신이라면? 하나 고르기');
+      S.vi = Math.max(i, 0);
+      record('추가 검증 선택', i, D.br.map(b => b.short), 0);
+      if (i === 0) await say('오, 저랑 같은 선택이에요!', 'wow');
+      else await say(i < 0 ? '못 고르셨네요. 제가 시간을 통일하는 비교로 할게요.' : `저는 ‘${D.br[0].short}’을 골랐지만, 이 데모에선 <b>고른 비교</b>로 이어 갈게요.`, 'smile');
+      pick(el('#b-' + D.br[vi()].id));
+    },
+    async () => {
+      const b = D.br[vi()];
+      sayNow('고른 이유와, 두 설명이 맞을 때 나올 <b>예상 결과</b>를 적어요.');
+      await type('#f-why', b.reason); await type('#f-e1', b.pred[0]); await type('#f-e2', b.pred[1]);
+    },
+    async () => {
+      sayNow('막히면 AI에게 <b>반례 질문</b>만 받을 수 있어요 <b>(△)</b>. 결론은 안 알려 줘요.', 'think');
+      await click('#v-ai', () => show('#v-airep')); await wait(2800);
+    },
+    async () => {
+      sayNow('이제 확정이에요. 직접 눌러 줄래요?', 'smile');
+      await yourTurn('#v-ok', '비교 확정하기', () => confirmBox('추가 검증은 한 번입니다', '확정하면 다른 비교의 결과는 볼 수 없습니다.', '돌아가서 수정', '확정'));
+      await wait(600); sayNow('한 번뿐이라는 점을 다시 알려 줘요. 저는 확정할게요.'); await wait(1300);
+      await click('#m-yes', () => { $('#mbg').remove(); const b = $('#v-ok'); b.textContent = '확정 완료 · 남은 기회 0'; b.classList.add('done'); });
+      await toast('선택한 비교의 자료만 열렸어요');
+    }
+  ]
+},
+/* ---------- 5. 결론 갱신 (5주 ⑤) ---------- */
+{
+  name:'결론 갱신', chip:'⑤ 검증표 ③ · 5주',
+  mission:'처음 예측과 후속 자료를 대조하고, 팀 결론을 유지·수정·보류 중에서 갱신하기',
+  html:() => `<div class="s3">
+    <div class="card mapc"><div class="mhead"><b>자료 대조</b><span class="muted">처음 자료 → 내가 고른 비교의 후속 자료</span></div>
+      <div class="q">첫 자료</div>${tbl(HF, D.first)}
+      <div class="q">후속 자료 · 비교 ${D.br[vi()].id}</div><div class="rv hide" id="s5-fu">${tbl(HF, D.br[vi()].rows, 'fu')}</div>
+    </div>
+    <div class="card panel">
+      <div class="fhead"><b>팀 검증표 ③</b><span class="muted">결론 갱신</span><span class="stamp rv hide" id="s5-stamp">✓ 제출됨</span></div>
+      <div class="q" style="margin-top:0">처음 판단은?</div>${opts3('t-')}
+      <div style="margin-top:12px">${field('근거 수치', 'f-ev')}${field('알 수 없는 점', 'f-lim')}</div>
+      <button class="btn wide" id="s5-submit">검증표 ①②③ 한 장으로 제출</button>
+    </div>
+  </div>`,
+  steps:[
+    async () => { await reveal('#s5-fu', 500); sayNow('고른 비교의 결과가 열렸어요! 처음 쓴 예측과 맞춰 볼게요.', 'wow'); await look('#s5-fu', 3200); },
+    async () => {
+      sayNow('처음 판단을 <b>유지 · 수정 · 보류</b> 중 무엇으로 할까요?', 'think');
+      const b = D.br[vi()], j = DEC.indexOf(b.dec);
+      const i = await yourPick(['#t-0', '#t-1', '#t-2'], '당신이라면? 하나 고르기', true);
+      record('결론 판단', i, DEC, j);
+      await react(i, j, b.dec, b.dec === '보류' ? '근거가 부족하면 보류도 타당하다고 배웠거든요.' : '새 수치가 처음 판단과 달랐거든요.');
+      await click('#t-' + j, pick);
+    },
+    async () => {
+      const b = D.br[vi()];
+      sayNow('근거가 된 <b>수치</b>와, 여전히 <b>알 수 없는 점</b>을 각각 적어요.');
+      await type('#f-ev', b.ev); await type('#f-lim', b.lim);
+    },
+    async () => { sayNow('후속 표에서 근거가 된 행도 골라 두면 돼요.'); await click('#fu0', n => n.classList.add('hl')); await click('#fu1', n => n.classList.add('hl')); },
+    async () => {
+      sayNow('이제 검증표 세 장을 한 번에 제출해요. 눌러 줄래요?', 'smile');
+      await yourTurn('#s5-submit', '검증표 제출하기', n => { n.textContent = '제출 완료'; n.classList.add('done'); show('#s5-stamp'); });
+    },
+    () => say('팀 메모와 개인 예상은 제출본에서 빠져요. 이제 <b>혼자</b> 해 볼 차례!', 'smile')
+  ]
+},
+/* ---------- 6. 개인 적용 (6주 ⑥) ---------- */
+{
+  name:'개인 적용', chip:'⑥ 개인 응답 · 6주',
+  mission:'새 사례를 혼자 비교 설계하고, 공통 후속 자료가 열리면 내 판단 다시 검토하기',
+  html:() => `<div class="s3">
+    <div class="card mapc"><div class="mhead"><b>새 사례 · 독해 점수</b><i class="lv x" style="margin-left:auto">✕</i></div>
+      <p style="font-size:16px;line-height:1.5;margin:12px 0 10px">알림이 켜진 집단의 독해 점수가 낮았다.<br><b>무엇을 더 비교하겠는가?</b></p>
+      ${tbl(HI, D.ind.first)}
+      <div class="rv hide" id="s6-fu"><div class="q">공통 후속 자료 · 모든 학생에게 같은 자료</div>${tbl(HI, D.ind.follow)}</div>
+    </div>
+    <div class="card panel" id="s6-panel">${I1()}</div>
+  </div>`,
+  steps:[
+    async () => { sayNow('6주차는 <b>혼자</b> 해요. 팀 메모도 AI도 없어요. 새 사례에서도 같은 원리를 쓸 수 있을까요?', 'think'); await look('.mapc p', 3600, .5, .5); },
+    async () => {
+      sayNow('여러분이라면 무엇을 더 비교할래요?', 'think');
+      const i = await yourPick(['#i-0', '#i-1', '#i-2'], '당신이라면? 하나 고르기');
+      record('개인 적용 비교 선택', i, D.ind.chShort, 0);
+      await react(i, 0, D.ind.chShort[0], '난도 차이부터 없애야 알림 효과만 볼 수 있으니까요.');
+      await click('#i-0', pick);
+    },
+    async () => { sayNow('이유와 지금의 잠정 판단을 적어요.'); await type('#f-ir', '난도 차이를 없애고 알림 효과를 본다.'); await type('#f-ii', '알림이 집중을 방해할 수 있다.'); },
+    async () => {
+      sayNow('1차 응답을 확정하면 <b>수정할 수 없어요</b>. 그 뒤에 후속 자료가 열려요.', 'smile');
+      await click('#s6-lock', n => { n.textContent = '✓ 1차 응답 확정'; n.classList.add('done'); });
+      await wait(500); await swap('#s6-panel', I2());
+    },
+    async () => { await reveal('#s6-fu', 600); sayNow('모두에게 같은 후속 자료가 열렸어요. 내가 고른 실험과 달라도 괜찮아요.', 'wow'); await look('#s6-fu', 3200); },
+    async () => {
+      sayNow('처음 판단을 다시 검토해요. 저는 <b>수정</b>으로 갈게요.', 'think');
+      await click('#u-1', pick);
+      await type('#f-ie', '18점 차이가 3점으로 줄어 처음 차이를 전부 알림 탓으로 보기 어렵다.');
+      await type('#f-il', '다른 요인도 있을 수 있다.');
+    },
+    async () => {
+      sayNow('제출도 직접 눌러 볼래요?', 'smile');
+      await yourTurn('#s6-sub', 'I2 제출하기', n => { n.textContent = '제출 완료 · 채점 중 (7주차 공개)'; n.classList.add('done'); show('#s6-stamp'); });
+    }
+  ]
+},
+/* ---------- 7. 성적과 후속 학습 (7주 ⑦) ---------- */
+{
+  name:'결과 확인', chip:'⑦ 성적 · 후속 학습 · 7주',
+  mission:'예시 성적에서 팀과 개인의 차이를 찾고, 다음에 보완할 문장 다시 써 보기',
+  html:() => `<div class="s6">
+    <div class="card total">
+      <span class="tag" style="align-self:flex-start">예시 성적 · 김연세의 샘플 답안 기준</span>
+      <div class="score"><b>92</b><span>/ 100</span></div>
+      <div class="parts"><div><span>팀 검증</span><b>60</b><small> / 60</small></div><div><span>개인 적용</span><b>32</b><small> / 40</small></div></div>
+      <div class="prof rv hide" id="s7-pr"><small style="margin:0 0 4px">다시 연습 · 점수는 바뀌지 않아요</small><p style="font-size:14px">두 집단의 원래 독해 실력이 달랐다면?</p>
+        <div class="box" id="f-rt" style="margin-top:6px;font-size:14px;min-height:56px"></div>
+        <button class="btn" id="s7-save" style="height:32px;margin-top:8px;font-size:13px">연습 저장</button></div>
+    </div>
+    <div class="card items" id="s7-items">
+      <div class="grp">팀 · 함께 어떤 근거를 골랐나</div>
+      ${grow('사전 기준', 15, 15, 'A')}${grow('비교 선택', 25, 25, 'A')}${grow('결론 갱신', 20, 20, 'A')}
+      <div class="grp">개인 · 새 조건에서도 혼자 판단했나</div>
+      ${grow('새 조건의 비교', 20, 20, 'A')}${grow('독립 해석', 12, 20, 'B', 'r-ind', 1)}
+      <div class="detail" id="r-ind-detail"><div>18점과 3점의 차이는 설명했어요. <b>남은 요인을 구체적으로 지목</b>해 보세요.</div></div>
+    </div>
+  </div>`,
+  steps:[
+    async () => { sayNow('예시 성적이에요. <b>팀 검증</b>과 <b>개인 적용</b>이 따로 보여요.'); await wait(500); $('#s7-items').classList.add('on'); await wait(3200); },
+    () => say('이건 샘플 답안 기준이에요. 여러분이 쓴 답은 자동 채점하지 않고 ‘내 제출 내용’ 탭에서 따로 봐요.', 'smile', 600),
+    async () => {
+      sayNow('개인 ‘독립 해석’이 B예요. 왜 그런지 눌러서 볼래요?', 'think');
+      await yourTurn('#r-ind', '눌러서 채점 근거 보기', n => { n.classList.add('focus'); $('#r-ind-detail').classList.add('open'); });
+      await wait(900);
+    },
+    () => say('틀렸다는 뜻이 아니에요. <b>다음에 보완할 점</b>을 알려 주는 거예요.', 'smile', 400),
+    async () => {
+      $('#r-ind').classList.remove('focus'); await reveal('#s7-pr', 400);
+      sayNow('이 질문으로 한 문장 다시 연습해 볼게요.');
+      await type('#f-rt', '원래 독해 실력이 달랐다면 알림 탓이라고 단정할 수 없다.');
+      await click('#s7-save', n => { n.textContent = '✓ 연습 저장'; n.classList.add('done'); });
+      await toast('원래 답변과 나란히 볼 수 있어요 · 점수는 그대로');
+    },
+    () => say('이게 제 수업 체험이었어요. 끝까지 봐 줘서 고마워요!', 'smile', 600)
+  ]
+}
+];
+
+/* ================= 화면 조작 ================= */
+const chEl = $('#chapters');
+chEl.innerHTML = SCENES.map((s, i) => `<button class="ch" data-i="${i}"><div class="bar"><div class="fill"></div></div>${i + 1}. ${s.name}</button>`).join('');
+function updateChapters(p){
+  [...chEl.children].forEach((c, i) => {
+    c.classList.toggle('done', i < S.i); c.classList.toggle('on', i === S.i && S.started);
+    c.querySelector('.fill').style.width = (i < S.i ? 100 : i === S.i && S.started ? p * 100 : 0) + '%';
+  });
+}
+
+const PLAY_IC = '<svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg>';
+const PAUSE_IC = '<svg width="14" height="14" viewBox="0 0 14 14"><rect x="2.5" y="1.5" width="3.2" height="11" rx="1" fill="currentColor"/><rect x="8.3" y="1.5" width="3.2" height="11" rx="1" fill="currentColor"/></svg>';
+function syncUI(){
+  const playing = S.started && !S.paused && !S.ended;
+  $('#playIc').innerHTML = playing ? PAUSE_IC : PLAY_IC;
+  $('#playTx').textContent = !S.started ? '시작' : S.ended ? '다시 보기' : S.paused ? '재생' : '일시정지';
+  $('#pz').classList.toggle('hide', !(S.started && S.paused && !S.ended));
+  const rec = $('#rec'); rec.classList.toggle('paused', S.paused || !S.started);
+  rec.textContent = S.paused && S.started ? '일시정지' : '화면 녹화';
+}
+
+async function runScene(i){
+  S.token++;
+  S.i = i; S.paused = false; S.ended = false; S.waitFor = null;
+  const sc = SCENES[i];
+  ov.innerHTML = ''; tips.innerHTML = ''; cursor.classList.remove('off');
+  content.classList.remove('fade');
+  content.innerHTML = sc.html();
+  $('#stepchip').textContent = sc.chip;
+  setTurn(false);
+  $('#endCover').classList.add('hide');
+  updateChapters(0); syncUI();
+  try{
+    for (let k = 0; k < sc.steps.length; k++){
+      await sc.steps[k]();
+      updateChapters((k + 1) / sc.steps.length);
+    }
+    await wait(1300);
+    if (i < SCENES.length - 1) runScene(i + 1); else finish();
+  } catch(e){ if (e !== ABORT) console.error(e); }
+}
+function finish(){
+  S.ended = true; S.i = SCENES.length; updateChapters(0); S.i = SCENES.length - 1;
+  const rows = Object.entries(S.picks).map(([label, p]) => {
+    const same = p.mine && p.jiwoo && p.mine === p.jiwoo;
+    return `<div class="pk"><span>${label}</span><b>${p.mine || '연세가 대신 고름'}</b>${p.jiwoo ? `<em class="${same ? 'same' : ''}">${same ? '연세와 같아요!' : '연세: ' + p.jiwoo}</em>` : ''}</div>`;
+  });
+  $('#picks').innerHTML = rows.length ? '<div class="pk" style="background:none;padding:0 2px"><span style="color:var(--ink);font-weight:800">내가 고른 것</span></div>' + rows.join('') : '';
+  $('#endCover').classList.remove('hide');
+  $('#mission').textContent = '체험이 끝났어요';
+  syncUI();
+}
+function start(i = 0){
+  S.started = true;
+  if (i === 0){ S.picks = {}; S.vi = 0; }
+  $('#cover').classList.add('hide');
+  runScene(i);
+}
+function togglePause(){
+  if (!S.started) return start(startIndex());
+  if (S.ended) return start(0);
+  S.paused = !S.paused; syncUI();
+}
+function startIndex(){ const m = location.hash.match(/(\d)/); const n = m ? +m[1] - 1 : 0; return n >= 0 && n < SCENES.length ? n : 0; }
+
+$('#startBtn').addEventListener('click', e => { e.stopPropagation(); start(startIndex()); });
+$('#againBtn').addEventListener('click', e => { e.stopPropagation(); start(0); });
+$('#playBtn').addEventListener('click', togglePause);
+$('#prevBtn').addEventListener('click', () => start(Math.max(0, (S.started ? S.i : 0) - 1)));
+$('#nextBtn').addEventListener('click', () => { if (!S.started) return start(1); if (S.i < SCENES.length - 1) start(S.i + 1); else finish(); });
+const SPEEDS = [1, 1.5, 0.75];
+$('#speedBtn').addEventListener('click', e => { S.speed = SPEEDS[(SPEEDS.indexOf(S.speed) + 1) % SPEEDS.length]; e.currentTarget.textContent = `속도 ${S.speed}×`; });
+chEl.addEventListener('click', e => { const b = e.target.closest('.ch'); if (b) start(+b.dataset.i); });
+stage.addEventListener('click', e => {
+  if (e.target.closest('.cover')) return;
+  if (S.waitFor){ const hit = S.waitFor.targets.find(t => t.contains(e.target)); if (hit) S.waitFor.resolve(hit); return; }
+  if (S.started && !S.ended) togglePause();
+});
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space'){ e.preventDefault(); togglePause(); }
+  else if (e.key === 'ArrowRight') $('#nextBtn').click();
+  else if (e.key === 'ArrowLeft') $('#prevBtn').click();
+});
+
+function fit(){
+  const vp = $('#vp').getBoundingClientRect();
+  const s = Math.min((vp.width - 40) / 1120, (vp.height - 24) / 700);
+  S.scale = s;
+  stage.style.transform = `translate(${(vp.width - 1120 * s) / 2}px,${(vp.height - 700 * s) / 2}px) scale(${s})`;
+}
+window.addEventListener('resize', fit);
+fit();
+
+/* 첫 화면 */
+content.innerHTML = SCENES[0].html();
+sayNow('안녕하세요! 시작하기를 누르면 제 수업을 보여 드릴게요.', 'smile');
+updateChapters(0); syncUI();
+window.__demo = { S, SCENES, start };
+})();
+</script>
+</body>
+</html>
